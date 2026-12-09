@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="referrer" content="origin">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172e36">
+  <meta name="description" content="开进落日，甩掉尾巴。一款支持电脑与手机的海滨城市 3D 驾驶小游戏。">
+  <title>落日逃亡 · SUNSET RUN</title>
+  <link rel="preload" href="fonts/barlow-condensed-extrabold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="world"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="wordmark" href="./" aria-label="落日逃亡首页"><span class="sun-mark"></span>SUNSET RUN</a>
+    <div class="top-actions">
+      <span class="wanted" id="wanted" aria-label="追逐等级 0" hidden><span>★</span><span>★</span><span>★</span></span>
+      <button class="round-button" id="help-button" aria-label="操作与任务说明"><span data-icon="help"></span></button>
+      <button class="round-button" id="sound-button" aria-label="开启音效" aria-pressed="false"><span data-icon="muted"></span></button>
+      <button class="round-button" id="pause-button" aria-label="暂停游戏" hidden><span data-icon="pause"></span></button>
+    </div>
+  </header>
+
+  <section id="intro" class="intro">
+    <img class="title-art" src="https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/59d76774e9f220c67c563ec7581fff0d.webp" alt="" decoding="async" fetchpriority="high">
+    <div class="intro-content">
+      <div class="eyebrow"><span></span>海湾城 · 18:47</div>
+      <h1><span class="title-first">落日</span> <span class="title-second">逃亡</span></h1>
+      <p class="tagline">天黑之前，最后一趟。</p>
+      <p class="intro-description">海岸公路，陌生的委托。<br>踩下油门，把麻烦留在后视镜里。</p>
+      <div class="intro-buttons">
+        <button class="primary-button" id="start-mission">开始任务<span data-icon="arrow"></span></button>
+        <button class="secondary-button" id="free-drive">自由驾驶<span>↗</span></button>
+      </div>
+      <button class="garage-link" id="garage-button"><span data-icon="car"></span>我的车库<span id="wallet-intro">$ 0</span></button>
+      <button class="contracts-link" id="contracts-button">委托列表<span id="campaign-status">街区委托 0 / 3 完成</span></button>
+      <label class="language-control">
+        <span>语言</span>
+        <select id="language-select">
+          <option value="zh" lang="zh-CN">简体中文</option>
+          <option value="en" lang="en">English</option>
+          <option value="pt" lang="pt-BR">Português (Brasil)</option>
+          <option value="ar" lang="ar" dir="rtl">العربية</option>
+          <option value="ko" lang="ko">한국어</option>
+        </select>
+      </label>
+    </div>
+    <div class="intro-bottom"><span>一座小城 · 三种委托 · 随机挑战</span><span class="desktop-only">↑↓←→ / WASD 驾驶<span class="keycap">SPACE</span>手刹漂移</span><span class="mobile-only">支持多指触控 · 横屏视野更开阔</span></div>
+  </section>
+
+  <div class="route-hud">
+    <section class="mission-panel" id="mission-panel" aria-label="驾驶导航" hidden>
+      <div class="mission-bar">
+        <button class="navigation-row" id="mission-toggle" aria-controls="mission-details" aria-expanded="false" title="任务详情">
+          <span id="destination-direction" aria-hidden="true">↑</span>
+          <span class="navigation-copy"><strong id="navigation-instruction">沿蓝线直行 82 米</strong><span id="destination-distance">海滨取货点 · 82 米</span></span>
+          <span class="mission-chevron" data-icon="chevron"></span>
+        </button>
+        <span id="mission-time" aria-label="任务剩余时间">01:15</span>
+        <button id="activity-start" class="activity-start" type="button" hidden><span id="activity-start-text"></span><kbd class="desktop-only">E</kbd></button>
+      </div>
+      <div id="mission-details" hidden>
+        <span id="mission-label">委托 1 / 3</span>
+        <h2 id="mission-name">海滨急件</h2>
+        <p id="mission-instruction">前往取货点，停稳后查看委托</p>
+        <p id="mission-condition" class="mission-condition">驶入光圈，按 ↓ 或屏幕刹车减速停靠</p>
+        <button id="activities-button" class="activity-list-button" type="button" hidden></button>
+      </div>
+      <div class="mission-progress" aria-hidden="true"><span id="mission-progress-fill"></span></div>
+    </section>
+    <aside class="map-panel" id="map-panel" aria-label="街区小地图" hidden><canvas id="minimap" width="300" height="300" aria-label="道路、目的地与车辆位置"></canvas><span class="map-caption"><span class="map-live"></span>海湾城<span>N ↑</span></span></aside>
+    <aside class="pursuit-panel" id="pursuit-panel" role="status" aria-live="polite" hidden><strong id="pursuit-title"></strong><p id="pursuit-detail"></p><div class="pursuit-track"><span id="pursuit-fill"></span></div><small id="pursuit-hint"></small></aside>
+  </div>
+
+  <div id="pursuit-glow" aria-hidden="true"></div>
+  <div class="target-pin" id="target-pin" hidden aria-hidden="true"><span class="pin-arrow">↑</span><strong id="target-name"></strong><span id="target-range"></span></div>
+  <div id="police-markers" hidden aria-hidden="true"></div>
+
+  <div class="telemetry" id="telemetry" hidden>
+    <div class="speed"><strong id="speed">000</strong><span>km/h</span></div>
+    <div class="health" id="health-meter" role="meter" aria-label="车况" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+      <span data-icon="car"></span><span id="health-value">100%</span>
+      <span class="health-track"><span id="health-fill"></span></span>
+    </div>
+  </div>
+  <p class="desktop-hint" id="desktop-hint" hidden><kbd>↑ W</kbd> 油门<kbd>↓ S</kbd> 刹车 / 倒车<kbd>← A · → D</kbd> 转向<kbd>SPACE</kbd> 漂移</p>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div id="touch-controls" class="touch-controls" hidden aria-label="手机驾驶操作">
+    <div class="steering" aria-label="方向控制"><button data-control="left" aria-label="向左转向">‹</button><span aria-hidden="true">＋</span><button data-control="right" aria-label="向右转向">›</button></div>
+    <div class="pedals"><button class="handbrake" data-control="handbrake" aria-label="手刹漂移">漂移</button><div class="pedal-row"><button class="brake" data-control="brake" aria-label="刹车与倒车"><span data-icon="brake"></span><small>刹车</small></button><button class="gas" data-control="gas" aria-label="踩油门加速"><span data-icon="gas"></span><small>油门</small></button></div></div>
+  </div>
+
+  <dialog id="pause-dialog" class="dialog">
+    <div class="eyebrow">TAKE A BREATHER</div><h2>靠边歇一会。</h2>
+    <button class="primary-button" id="resume">继续驾驶<span data-icon="arrow"></span></button>
+    <button class="menu-button" id="rescue">车辆脱困<small>回到附近道路，扣除 3 点车况</small></button>
+    <label class="collision-option"><input type="checkbox" id="collision-toggle">显示车身碰撞轮廓</label>
+    <button class="menu-button" id="restart-run">重新开始</button>
+    <button class="menu-button" id="back-to-menu">返回主菜单</button>
+  </dialog>
+
+  <dialog id="result-dialog" class="dialog result-dialog">
+    <div class="eyebrow" id="result-eyebrow">MISSION COMPLETE</div><h2 id="result-title">平安归来。</h2><p id="result-description"></p>
+    <div class="result-stats" id="result-stats"></div>
+    <div class="result-actions">
+      <button class="primary-button" id="next-contract" hidden>下一单<span data-icon="arrow"></span></button>
+      <button class="primary-button" id="play-again">再试本单</button>
+      <button class="menu-button" id="result-menu">返回主菜单</button>
+    </div>
+  </dialog>
+
+  <dialog id="garage-dialog" class="dialog garage-dialog">
+    <button class="dialog-close round-button" data-close aria-label="关闭车库"><span data-icon="close"></span></button>
+    <h2>整备你的座驾。</h2><p class="garage-balance">账户余额 <strong id="wallet">$ 0</strong></p>
+    <div class="vehicle-stats" id="vehicle-stats"></div><div class="paint-options" id="paint-options"></div>
+    <div id="upgrade-options"></div><p class="garage-note" id="garage-note" role="status">引擎、操控与防护都可升级两级，下一趟驾驶生效。</p>
+  </dialog>
+
+  <dialog id="job-dialog" class="dialog">
+    <h2 id="job-title">海滨急件</h2><p id="job-description"></p><p id="job-route"></p><p class="job-warning">确认后会有 5 秒出警预警。完成当前目标后甩开追车，再回车库领取奖励。</p>
+    <button class="primary-button" id="accept-job">确认接单</button><button class="menu-button" id="decline-job">放弃委托，返回主菜单</button>
+  </dialog>
+  <dialog id="contracts-dialog" class="dialog">
+    <button class="dialog-close round-button" data-close aria-label="关闭委托列表"><span data-icon="close"></span></button>
+    <h2>街区委托</h2><p id="contracts-progress"></p><div id="contract-options"></div>
+  </dialog>
+  <dialog id="activities-dialog" class="dialog" aria-labelledby="activities-heading">
+    <button class="dialog-close round-button" data-close aria-label="关闭委托列表"><span data-icon="close"></span></button>
+    <h2 id="activities-heading"></h2>
+    <p id="activities-hint"></p>
+    <div id="activity-options"></div>
+    <button class="menu-button" id="untrack-activity"></button>
+  </dialog>
+  <dialog id="help-dialog" class="dialog">
+    <button class="dialog-close round-button" data-close aria-label="关闭操作说明"><span data-icon="close"></span></button>
+    <h2>驾驶与任务说明</h2>
+    <dl class="key-guide"><div><dt>↑ / W</dt><dd>踩油门，加速前进</dd></div><div><dt>↓ / S</dt><dd>刹车，停稳后继续按为倒车</dd></div><div><dt>← / A · → / D</dt><dd>左右转向，车辆移动时生效</dd></div><div><dt>空格</dt><dd>手刹漂移</dd></div><div><dt>P / Esc</dt><dd>暂停或继续</dd></div></dl>
+    <p>手机可同时按住方向键和油门。跟随地面蓝色路线，屏幕边缘的标记指向当前目的地。</p>
+    <p>送件、接应需要驶入光圈并降至 28 km/h 以下。竞速检查点可以直接穿过。逃脱阶段保持 6 秒不被发现，再回车库。警车靠近时停车超过 4 秒会被截停。</p>
+  </dialog>
+  <div class="loading" id="loading"><span class="sun-mark"></span><p id="loading-message">正在驶入海湾城…</p></div>
+  <script defer src="game.bundle.js"></script>
+</body>
+</html>

@@ -51,7 +51,7 @@ p, h1, h2, h3 { margin: 0; }
 .cover-sign { margin-left: auto; font: 36px 'Portfolio Script', Georgia, serif; }
 .cover-index { display: inline-flex; align-items: center; gap: 12px; padding: 9px 14px; border: 1px solid #eedee5; border-radius: 999px; color: var(--blue); background: #f9eef2; font-size: 12px; }
 .cover-index span { display: inline-block; font-size: 15px; line-height: 1; }
-.ceramic-icon, .swatch { display: block; background-image: url('https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/1c804a95ed4f8191331e8bf2bae8c266.png'); background-size: 400% 200%; background-repeat: no-repeat; }
+.ceramic-icon, .swatch { display: block; background-image: var(--media-1c804a95ed4f8191331e8bf2bae8c266, none); background-size: 400% 200%; background-repeat: no-repeat; }
 .cover-charm { position: absolute; width: 85px; height: 85px; background-position: 100% 100%; }
 .charm-one { left: 13%; top: 44%; width: 105px; height: 105px; transform: rotate(-20deg); background-position: 0 100%; }
 .charm-two { right: 15%; top: 31%; width: 55px; height: 55px; transform: rotate(15deg); }

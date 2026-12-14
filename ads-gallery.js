@@ -99,6 +99,7 @@
 
   const element = (tag, className, text) => {
     const node = document.createElement(tag);
+    if (tag === 'img' && location.protocol === 'https:') node.crossOrigin = 'anonymous';
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
@@ -155,8 +156,8 @@
     preview.id = 'ad-preview-' + item.id;
     preview.setAttribute('aria-label', `播放 ${item.title || project.title} 视频 ${index + 1}`);
     const image = element('img');
-    image.src = item.poster; image.alt = ''; image.width = item.width; image.height = item.height;
     image.loading = 'lazy'; image.decoding = 'async';
+    image.src = item.poster; image.alt = ''; image.width = item.width; image.height = item.height;
     const play = element('span', 'ad-play'); play.setAttribute('aria-hidden', 'true');
     const time = element('span', 'ad-duration', `${Math.floor(item.duration / 60)}:${String(Math.floor(item.duration % 60)).padStart(2, '0')}`);
     time.setAttribute('aria-hidden', 'true');
@@ -180,8 +181,9 @@
   function appendBrand(name, project) {
     if (project.logo) {
       const logo = element('img');
+      logo.loading = 'lazy'; logo.decoding = 'async';
       logo.src = project.logo; logo.alt = ''; logo.width = 36; logo.height = 36;
-      logo.loading = 'lazy'; logo.decoding = 'async'; name.append(logo);
+      name.append(logo);
     }
     name.append(element('span', '', project.title));
   }

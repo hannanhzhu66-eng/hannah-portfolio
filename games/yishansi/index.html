@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta name="referrer" content="origin">
+  <meta name="referrer" content="no-referrer">
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -149,7 +149,7 @@ svg { display: block; }
 }
 .hall-image, .hall-light, .smoke { position: absolute; inset: 0; pointer-events: none; }
 .hall-image {
-  background: center 48% / cover no-repeat url("https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/4049da2120abd428917a9ea30e9753c9.webp");
+  background: center 48% / cover no-repeat var(--media-4049da2120abd428917a9ea30e9753c9, none);
   z-index: -3;
 }
 .hall-light {
@@ -279,7 +279,7 @@ svg { display: block; }
 .inside-image, .inside-shade, .cushions { position: absolute; inset: 0; }
 .inside-image {
   z-index: -3;
-  background: center 67% / cover no-repeat url("https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/c95eb01539c12ce6f942d1e7f7625a31.webp");
+  background: center 67% / cover no-repeat var(--media-c95eb01539c12ce6f942d1e7f7625a31, none);
 }
 .inside-shade {
   z-index: -2;
@@ -357,10 +357,10 @@ svg { display: block; }
   background-size: contain;
   filter: drop-shadow(0 2px 2px #170e08aa);
 }
-[data-visitor="male"] .avatar-kneeling { background-image: url("https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/ee8172fe02f49fe33888621519624e65.webp"); }
-[data-visitor="male"] .avatar-bowing { background-image: url("https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/37bd20320b26bb36196d34d82aa61c9b.webp"); }
-[data-visitor="female"] .avatar-kneeling { background-image: url("https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/255db43c736f3514e76f307b2151a233.webp"); }
-[data-visitor="female"] .avatar-bowing { background-image: url("https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/0caef254b5316be11c40d227ff0d5e98.webp"); }
+[data-visitor="male"] .avatar-kneeling { background-image: var(--media-ee8172fe02f49fe33888621519624e65, none); }
+[data-visitor="male"] .avatar-bowing { background-image: var(--media-37bd20320b26bb36196d34d82aa61c9b, none); }
+[data-visitor="female"] .avatar-kneeling { background-image: var(--media-255db43c736f3514e76f307b2151a233, none); }
+[data-visitor="female"] .avatar-bowing { background-image: var(--media-0caef254b5316be11c40d227ff0d5e98, none); }
 .avatar-bowing { opacity: 0; }
 .is-prostrating .avatar-kneeling { animation: upright-pose 1.2s ease-in-out both; }
 .is-prostrating .avatar-bowing { animation: prostrate-pose 1.2s ease-in-out both; }
@@ -651,6 +651,7 @@ noscript p { padding-bottom: 1rem; }
   .is-prostrating .avatar-bowing { opacity: 1; }
 }
 </style>
+  <script src="public-media.js" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

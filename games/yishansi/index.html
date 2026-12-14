@@ -3,7 +3,7 @@
 <head>
   <meta name="referrer" content="no-referrer">
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; connect-src https://hannah-portfolio-media.stonyglade16.chatgpt.site; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="description" content="一山寺是一座虚构的中式数字山寺。选择入殿形象，领香、选蒲团，在佛前合掌礼拜。">
@@ -651,7 +651,26 @@ noscript p { padding-bottom: 1rem; }
   .is-prostrating .avatar-bowing { opacity: 1; }
 }
 </style>
-  <script src="public-media.js" defer></script>
+<script>
+const backgrounds = {"--media-4049da2120abd428917a9ea30e9753c9": "https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/4049da2120abd428917a9ea30e9753c9.webp", "--media-c95eb01539c12ce6f942d1e7f7625a31": "https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/c95eb01539c12ce6f942d1e7f7625a31.webp", "--media-ee8172fe02f49fe33888621519624e65": "https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/ee8172fe02f49fe33888621519624e65.webp", "--media-37bd20320b26bb36196d34d82aa61c9b": "https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/37bd20320b26bb36196d34d82aa61c9b.webp", "--media-255db43c736f3514e76f307b2151a233": "https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/255db43c736f3514e76f307b2151a233.webp", "--media-0caef254b5316be11c40d227ff0d5e98": "https://hannah-portfolio-media.stonyglade16.chatgpt.site/m/0caef254b5316be11c40d227ff0d5e98.webp"};
+
+for (const [property, source] of Object.entries(backgrounds)) {
+  fetch(source, {mode: 'cors', credentials: 'omit'})
+    .then(response => {
+      if (!response.ok) throw new Error(`Media request failed (${response.status})`);
+      return response.blob();
+    })
+    .then(blob => document.documentElement.style.setProperty(property, `url("${URL.createObjectURL(blob)}")`))
+    .catch(error => console.warn('Could not load a portfolio background', error));
+}
+for (const type of ['contextmenu', 'dragstart']) {
+  document.addEventListener(type, event => {
+    if (event.target.closest('img, video, .ai-media, .ad-image-link, .work-image-link')) {
+      event.preventDefault();
+    }
+  });
+}
+</script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
